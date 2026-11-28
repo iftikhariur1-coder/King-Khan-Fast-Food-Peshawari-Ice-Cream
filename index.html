@@ -193,6 +193,35 @@ footer{color:#4a2a10}
 .deal{background:rgba(0,0,0,.62)}
 .deal-card{background:radial-gradient(circle at 50% 0%,#303030 0,#0d0d0d 60%,#000 100%);border:2px solid #f5b942;box-shadow:0 0 0 5px rgba(245,185,66,.25),0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(245,185,66,.25)}
 .deal-t{filter:drop-shadow(0 2px 0 #000)}
+/* ===== TABLE EXTRAS: split bill, guest zone ===== */
+.tbl-only{display:none}
+html.tbl-mode .tbl-only{display:block}
+.split{margin:10px 0 0;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2)}
+.sp-t{font-weight:900;margin-bottom:6px}
+.sp-t small{font-weight:600;color:var(--muted);margin-left:6px}
+.sp-r{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-weight:700;font-size:.9rem}
+.tips{display:flex;gap:6px}
+.tips button{font:inherit;font-weight:800;font-size:.82rem;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:5px 10px;cursor:pointer}
+.tips button.on{background:#f2b705;border-color:#b57a00}
+.sp-s{font-size:.85rem;color:var(--muted)}.sp-s b{color:var(--ink)}
+.sp-e{margin-top:8px;font-size:1rem;font-weight:900;color:#b3141b;background:rgba(255,255,255,.65);border-radius:10px;padding:8px;text-align:center}
+.guest{width:calc(100% - 24px);max-width:876px;margin:0 auto 25px;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
+.guest h3{margin:0 0 4px;font-size:1.25rem}
+.guest>p{margin:0 0 12px;color:var(--muted);font-size:.88rem}
+.gz{display:grid;gap:12px}
+.gcard{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel2)}
+.gcard[hidden]{display:none}
+.gcard h4{margin:0 0 6px;font-size:1rem}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px dashed #c9893a;border-radius:10px;padding:9px 11px;margin-top:8px;font-weight:800;cursor:pointer}
+.copyrow small{display:block;color:var(--muted);font-weight:600;font-size:.74rem}
+.copyrow em{font-style:normal;font-size:.74rem;color:#8a4b00;white-space:nowrap}
+.ttt{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:10px 0 6px}
+.ttt button{width:64px;height:64px;font:inherit;font-size:1.9rem;font-weight:900;border:2px solid #c9893a;border-radius:12px;background:#fff;color:#b3141b;cursor:pointer}
+.ttt button.o{color:#1a1a1a}
+.tmsg{text-align:center;font-weight:800;min-height:1.4em}
+.treset{display:block;margin:6px auto 0;font:inherit;font-weight:800;border:0;border-radius:10px;padding:8px 18px;background:#f2b705;color:#2e1708;cursor:pointer}
+.gbtn{display:block;text-align:center;text-decoration:none;font-weight:800;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #c9893a;background:#fff;color:#2e1708}
+.gbtn.hide{display:none}
 </style>
 </head>
 <body>
@@ -213,6 +242,16 @@ footer{color:#4a2a10}
 </div>
 <main id="menu"></main>
 <p id="empty">No dishes found. Try another name.</p>
+
+<section class="guest tbl-only" id="guest">
+  <h3>🎮 Guest Zone <small style="font-size:.9rem;color:var(--muted)">گیسٹ زون</small></h3>
+  <p>کھانے کے انتظار میں وائی فائی، ادائیگی کی تفصیل اور ایک چھوٹی گیم۔</p>
+  <div class="gz">
+    <div class="gcard" id="g-wifi" hidden><h4>📶 Guest WiFi</h4><div class="copyrow" id="wifi-net"></div><div class="copyrow" id="wifi-pass"></div></div>
+    <div class="gcard" id="g-pay" hidden><h4>💳 Pay at table / ادائیگی</h4><div id="pay-list"></div></div>
+    <div class="gcard"><h4>⭕❌ Tic-Tac-Toe</h4><div class="tmsg" id="tmsg">آپ کی باری (X)</div><div class="ttt" id="ttt"></div><button class="treset" id="treset" type="button">نئی گیم / New game</button></div>
+  </div>
+</section>
 
 <section class="loc" id="location">
   <a href="https://www.google.com/maps/search/?api=1&amp;query=XX43%2BCG%20Ittehad%20Town%2C%20Karachi" target="_blank" rel="noopener" aria-label="Open location in Google Maps">
@@ -242,6 +281,7 @@ footer{color:#4a2a10}
   <input id="rname" type="text" placeholder="Your name (optional)" autocomplete="name">
   <textarea id="rmsg" placeholder="Write your review, suggestion or complaint here…"></textarea>
   <button class="rsend" id="rsend" type="button">Send Feedback on WhatsApp</button>
+  <a class="gbtn hide" id="grev" href="#" target="_blank" rel="noopener">⭐ Rate us on Google</a>
   <small id="rnote">Your rating and message are sent straight to the shop on WhatsApp.</small>
 </section>
 <footer>Tap “Order on WhatsApp” on any dish to order.<br>📞 0344 2285036<br>© King Khan Fast Food &amp; Peshawari Ice Cream
@@ -260,6 +300,13 @@ footer{color:#4a2a10}
   <div class="items" id="citems"></div>
   <div class="dealbar" id="dealbar"></div>
   <div class="tot"><span>Total</span><span id="stotal">Rs 0</span></div>
+  <div class="split tbl-only" id="split">
+    <div class="sp-t">🧾 بل تقسیم اور ٹپ <small>Split &amp; Tip</small></div>
+    <div class="sp-r"><span>لوگ / People</span><div class="qty"><button type="button" id="sp-m" aria-label="Less">−</button><span id="sp-n">1</span><button type="button" id="sp-p" aria-label="More">+</button></div></div>
+    <div class="sp-r"><span>ٹپ / Tip</span><div class="tips" id="tips"><button type="button" data-t="0" class="on">0%</button><button type="button" data-t="5">5%</button><button type="button" data-t="10">10%</button><button type="button" data-t="15">15%</button></div></div>
+    <div class="sp-s">Tip: <b id="sp-tip">Rs 0</b> · Total with tip: <b id="sp-tt">Rs 0</b></div>
+    <div class="sp-e" id="sp-e">Each person pays: Rs 0</div>
+  </div>
   <a class="wa" id="cwa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#fff"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2z"/></svg>Order all on WhatsApp</a>
   <button class="cl" id="cclear">Clear cart</button>
 </div></div>
@@ -278,6 +325,10 @@ footer{color:#4a2a10}
 <script>
 var PHONE = "923442285036";
 var GREET = "اسلام وعلیکم، مجھے یہ آئٹم آرڈر کرنا ہے۔ اگر ڈلیوری دستیاب ہے تو میں اپنی لوکیشن سینڈ کر دوں؟";
+// ---- Table extras: fill these in (leave empty to hide that card) ----
+var WIFI={name:"",pass:""};                       // e.g. {name:"KingKhan_Guest",pass:"12345678"}
+var PAY=[{label:"Easypaisa",name:"",number:"03442285036"}];                                       // e.g. [{label:"Easypaisa",name:"Account title",number:"0311 0000000"}]
+var REVIEW_URL="";                                // your Google review link (shows "Rate us on Google")
 var TABLE=(function(){var t="";try{t=(new URLSearchParams(location.search).get("table")||"").trim();if(t){sessionStorage.setItem("kk_table",t);}else{t=sessionStorage.getItem("kk_table")||"";}}catch(e){}return t.replace(/[^A-Za-z0-9\-]/g,"").slice(0,8);})();
 function head(){return TABLE?"🪑 TABLE ORDER – Table "+TABLE:GREET+"\n🛵 ONLINE ORDER";}var S=function(p){return [["",p]]}, HF=function(h,f){return [["Half",h],["Full",f]]};
 var FL=function(e,n){return [n,e,[["Single",150],["Half",400],["Full",800]]]};
@@ -346,6 +397,10 @@ document.getElementById("q").addEventListener("input",function(){
 var CART=[];try{CART=JSON.parse(localStorage.getItem("kk_cart")||"[]");if(!Array.isArray(CART))CART=[];}catch(e){CART=[];}
 function saveCart(){try{localStorage.setItem("kk_cart",JSON.stringify(CART));}catch(e){}}
 var DEAL_MIN=1000; // Dhamaka Deal: free 300ml cold drink on orders of Rs 1000 or more
+var SP={n:1,tip:0};
+function splitInfo(t){var tip=Math.round(t*SP.tip/100),all=t+tip;return {tip:tip,all:all,per:Math.ceil(all/SP.n)};}
+function splitTxt(t){if(!TABLE||(!SP.tip&&SP.n<2))return "";var x=splitInfo(t);return "\n🧾 "+(SP.tip?"Tip "+SP.tip+"% (Rs "+x.tip+") · ":"")+"Total with tip: Rs "+x.all+(SP.n>1?" · Split between "+SP.n+": Rs "+x.per+" each":"");}
+function updateSplit(t){var x=splitInfo(t),g=function(i){return document.getElementById(i);};g("sp-n").textContent=SP.n;g("sp-tip").textContent="Rs "+x.tip;g("sp-tt").textContent="Rs "+x.all;g("sp-e").textContent=SP.n>1?"Each person pays: Rs "+x.per:"Total to pay: Rs "+x.all;document.querySelectorAll("#tips button").forEach(function(b){b.classList.toggle("on",+b.dataset.t===SP.tip);});}
 function renderCart(){
  var n=0,t=0,h="";
  CART.forEach(function(c,i){n+=c.q;t+=c.q*c.p;h+='<div class="ci"><div class="t">'+c.n+(c.l?'<small>'+c.l+' · Rs '+c.p+'</small>':'<small>Rs '+c.p+'</small>')+'</div><div class="qty"><button data-a="dec" data-i="'+i+'" aria-label="Less">−</button><span>'+c.q+'</span><button data-a="inc" data-i="'+i+'" aria-label="More">+</button></div><div class="p">Rs '+(c.q*c.p)+'</div></div>';});
@@ -354,11 +409,11 @@ function renderCart(){
   if(!n||TABLE){d.innerHTML="";}
   else if(t>=DEAL_MIN){d.innerHTML='<div class="ok">🎉 مبارک ہو! دھماکہ آفر لگ گئی: 300ml کولڈرنک فری 🥤</div>';}
   else{d.innerHTML='<div class="need">دھماکہ آفر: <b>Rs '+(DEAL_MIN-t)+'</b> کا مزید آرڈر کریں اور 300ml کولڈرنک فری پائیں 🥤<div class="pg"><i style="width:'+Math.round(t/DEAL_MIN*100)+'%"></i></div></div>';}
- })();document.getElementById("stotal").textContent="Rs "+t;
+ })();document.getElementById("stotal").textContent="Rs "+t;updateSplit(t);
  document.getElementById("cbar").style.display=n?"block":"none";if(!n)document.getElementById("ov").classList.remove("open");
  var m=head()+"\n\n";
  CART.forEach(function(c,i){m+=(i+1)+". "+c.n+(c.l?" ("+c.l+")":"")+" x "+c.q+" - Rs "+(c.q*c.p)+"\n";});
- m+="\nTotal: Rs "+t;if(!TABLE&&t>=DEAL_MIN)m+="\n🎁 دھماکہ آفر: 300ml کولڈرنک فری";document.getElementById("cwa").href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(m);saveCart();
+ m+="\nTotal: Rs "+t;m+=splitTxt(t);if(!TABLE&&t>=DEAL_MIN)m+="\n🎁 دھماکہ آفر: 300ml کولڈرنک فری";document.getElementById("cwa").href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(m);saveCart();
 }
 menu.addEventListener("click",function(e){
  var b=e.target.closest(".add");if(!b)return;
@@ -441,6 +496,34 @@ renderCart();
 })();
 // ---- Table QR support: ?table=5 ----
 (function(){if(!TABLE)return;var b=document.getElementById("tbl");b.querySelector("b").textContent=TABLE;b.hidden=false;})();
+// ---- Split bill controls + Guest Zone ----
+(function(){
+ var g=function(i){return document.getElementById(i);};
+ g("sp-m").onclick=function(){SP.n=Math.max(1,SP.n-1);renderCart();};
+ g("sp-p").onclick=function(){SP.n=Math.min(20,SP.n+1);renderCart();};
+ g("tips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;SP.tip=+b.dataset.t;renderCart();});
+ function copyText(t,el){
+  var done=function(){var em=el.querySelector("em");if(em){var o=em.textContent;em.textContent="✅ Copied";setTimeout(function(){em.textContent=o;},1400);}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(function(){prompt("Copy:",t);});return;}}catch(e){}
+  prompt("Copy:",t);
+ }
+ function row(el,label,value){el.innerHTML="";var d=document.createElement("div"),s=document.createElement("small"),b=document.createElement("span"),em=document.createElement("em");
+  s.textContent=label;b.textContent=value;em.textContent="Tap to copy";d.appendChild(s);d.appendChild(b);el.appendChild(d);el.appendChild(em);el.onclick=function(){copyText(value,el);};}
+ if(WIFI&&WIFI.pass){g("g-wifi").hidden=false;row(g("wifi-net"),"WiFi name",WIFI.name||"");row(g("wifi-pass"),"Password",WIFI.pass);}
+ if(PAY&&PAY.length){g("g-pay").hidden=false;var pl=g("pay-list");PAY.forEach(function(p){var r=document.createElement("div");r.className="copyrow";pl.appendChild(r);row(r,(p.label||"")+(p.name?" · "+p.name:""),p.number||"");});}
+ if(REVIEW_URL){var a=g("grev");a.href=REVIEW_URL;a.classList.remove("hide");}
+ // Tic-Tac-Toe: you = X, shop = O
+ var B,over,L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ function win(b){for(var i=0;i<8;i++){var l=L[i];if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]])return b[l[0]];}return b.indexOf("")<0?"T":"";}
+ function find(b,p){for(var i=0;i<8;i++){var l=L[i],v=[b[l[0]],b[l[1]],b[l[2]]];if(v.filter(function(x){return x===p;}).length===2&&v.indexOf("")>-1)return l[v.indexOf("")];}return -1;}
+ function ai(){if(Math.random()<.3){var r=[];B.forEach(function(v,i){if(!v)r.push(i);});return r[Math.floor(Math.random()*r.length)];}var m=find(B,"O");if(m<0)m=find(B,"X");if(m<0&&!B[4])m=4;if(m<0){var c=[0,2,6,8].filter(function(i){return !B[i];});if(c.length)m=c[Math.floor(Math.random()*c.length)];}if(m<0){var e=[];B.forEach(function(v,i){if(!v)e.push(i);});m=e[Math.floor(Math.random()*e.length)];}return m;}
+ function draw(){var el=g("ttt");el.innerHTML="";B.forEach(function(v,i){var b=document.createElement("button");b.type="button";b.textContent=v;if(v==="O")b.className="o";b.disabled=over||!!v;b.onclick=function(){play(i);};el.appendChild(b);});}
+ function end(r){over=true;g("tmsg").textContent=r==="X"?"🎉 آپ جیت گئے! You win!":r==="O"?"😎 میں جیت گیا! I win!":"🤝 برابر! Draw";draw();}
+ function play(i){if(over||B[i])return;B[i]="X";var r=win(B);if(r)return end(r);var m=ai();if(m>=0)B[m]="O";r=win(B);if(r)return end(r);g("tmsg").textContent="آپ کی باری (X)";draw();}
+ function reset(){B=["","","","","","","","",""];over=false;g("tmsg").textContent="آپ کی باری (X)";draw();}
+ g("treset").onclick=reset;reset();
+ renderCart();
+})();
 </script>
 </body>
 </html>
