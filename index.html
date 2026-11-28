@@ -327,7 +327,7 @@ var PHONE = "923442285036";
 var GREET = "اسلام وعلیکم، مجھے یہ آئٹم آرڈر کرنا ہے۔ اگر ڈلیوری دستیاب ہے تو میں اپنی لوکیشن سینڈ کر دوں؟";
 // ---- Table extras: fill these in (leave empty to hide that card) ----
 var WIFI={name:"",pass:""};                       // e.g. {name:"KingKhan_Guest",pass:"12345678"}
-var PAY=[{label:"Easypaisa",name:"",number:"03442285036"}];                                       // e.g. [{label:"Easypaisa",name:"Account title",number:"0311 0000000"}]
+var PAY=[{label:"Easypaisa",name:"",number:"03442285036",app:"pk.com.telenor.phoenix"}];                                       // e.g. [{label:"Easypaisa",name:"Account title",number:"0311 0000000"}]
 var REVIEW_URL="";                                // your Google review link (shows "Rate us on Google")
 var TABLE=(function(){var t="";try{t=(new URLSearchParams(location.search).get("table")||"").trim();if(t){sessionStorage.setItem("kk_table",t);}else{t=sessionStorage.getItem("kk_table")||"";}}catch(e){}return t.replace(/[^A-Za-z0-9\-]/g,"").slice(0,8);})();
 function head(){return TABLE?"🪑 TABLE ORDER – Table "+TABLE:GREET+"\n🛵 ONLINE ORDER";}var S=function(p){return [["",p]]}, HF=function(h,f){return [["Half",h],["Full",f]]};
@@ -510,7 +510,13 @@ renderCart();
  function row(el,label,value){el.innerHTML="";var d=document.createElement("div"),s=document.createElement("small"),b=document.createElement("span"),em=document.createElement("em");
   s.textContent=label;b.textContent=value;em.textContent="Tap to copy";d.appendChild(s);d.appendChild(b);el.appendChild(d);el.appendChild(em);el.onclick=function(){copyText(value,el);};}
  if(WIFI&&WIFI.pass){g("g-wifi").hidden=false;row(g("wifi-net"),"WiFi name",WIFI.name||"");row(g("wifi-pass"),"Password",WIFI.pass);}
- if(PAY&&PAY.length){g("g-pay").hidden=false;var pl=g("pay-list");PAY.forEach(function(p){var r=document.createElement("div");r.className="copyrow";pl.appendChild(r);row(r,(p.label||"")+(p.name?" · "+p.name:""),p.number||"");});}
+ if(PAY&&PAY.length){g("g-pay").hidden=false;var pl=g("pay-list");PAY.forEach(function(p){var r=document.createElement("div");r.className="copyrow";pl.appendChild(r);row(r,(p.label||"")+(p.name?" · "+p.name:""),p.number||"");
+  if(p.app&&/Android/i.test(navigator.userAgent||"")){
+   var url="intent://#Intent;package="+p.app+";S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id="+p.app)+";end";
+   var a=document.createElement("a");a.className="gbtn";a.href=url;a.textContent="📲 "+(p.label||"")+" ایپ کھولیں";
+   a.onclick=function(e){e.preventDefault();var gone=false,go=function(){if(gone)return;gone=true;location.href=url;};try{navigator.clipboard.writeText(p.number||"").then(go,go);}catch(x){go();}setTimeout(go,600);};
+   pl.appendChild(a);var h=document.createElement("small");h.style.cssText="display:block;text-align:center;color:var(--muted);margin-top:4px";h.textContent="نمبر خود کاپی ہو جائے گا، ایپ میں پیسٹ کر دیں";pl.appendChild(h);
+  }});}
  if(REVIEW_URL){var a=g("grev");a.href=REVIEW_URL;a.classList.remove("hide");}
  // Tic-Tac-Toe: you = X, shop = O
  var B,over,L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
