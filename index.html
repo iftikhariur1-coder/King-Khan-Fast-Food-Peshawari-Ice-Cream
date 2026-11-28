@@ -222,6 +222,13 @@ html.tbl-mode .tbl-only{display:block}
 .treset{display:block;margin:6px auto 0;font:inherit;font-weight:800;border:0;border-radius:10px;padding:8px 18px;background:#f2b705;color:#2e1708;cursor:pointer}
 .gbtn{display:block;text-align:center;text-decoration:none;font-weight:800;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #c9893a;background:#fff;color:#2e1708}
 .gbtn.hide{display:none}
+.gcv{display:block;margin:8px auto;width:100%;max-width:280px;height:auto;aspect-ratio:1;border:2px solid #c9893a;border-radius:12px;background:#fff8e8;touch-action:none}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:6px 0}
+.dpad button{height:46px;font:inherit;font-size:1.15rem;font-weight:900;border:2px solid #c9893a;border-radius:12px;background:#fff;color:#2e1708;cursor:pointer}
+.dpad button:active{background:#f2b705}
+.g2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:280px;margin:8px auto;padding:6px;border-radius:12px;background:#c9a15a;touch-action:none;user-select:none}
+.g2 div{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.35);font-weight:900;font-size:1.35rem;color:#2e1708}
+.gbest{text-align:center;font-size:.78rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -250,6 +257,8 @@ html.tbl-mode .tbl-only{display:block}
     <div class="gcard" id="g-wifi" hidden><h4>📶 Guest WiFi</h4><div class="copyrow" id="wifi-net"></div><div class="copyrow" id="wifi-pass"></div></div>
     <div class="gcard" id="g-pay" hidden><h4>💳 Pay at table / ادائیگی</h4><div id="pay-list"></div></div>
     <div class="gcard"><h4>⭕❌ Tic-Tac-Toe</h4><div class="tmsg" id="tmsg">آپ کی باری (X)</div><div class="ttt" id="ttt"></div><button class="treset" id="treset" type="button">نئی گیم / New game</button></div>
+    <div class="gcard"><h4>🐍 Snake <small style="color:var(--muted);font-weight:600">سانپ والی گیم</small></h4><div class="tmsg" id="sn-msg">Start دبائیں، برگر 🍔 کھائیں</div><canvas class="gcv" id="sn-c" width="280" height="280"></canvas><div class="gbest" id="sn-best"></div><div class="dpad" id="sn-pad"><div></div><button type="button" data-d="u" aria-label="Up">▲</button><div></div><button type="button" data-d="l" aria-label="Left">◀</button><button type="button" data-d="d" aria-label="Down">▼</button><button type="button" data-d="r" aria-label="Right">▶</button></div><button class="treset" id="sn-go" type="button">▶ Start</button></div>
+    <div class="gcard"><h4>🔢 2048 <small style="color:var(--muted);font-weight:600">نمبر ملانے والی گیم</small></h4><div class="tmsg" id="g2-msg">انگلی سے سوائپ کریں، ایک جیسے نمبر ملائیں</div><div class="g2" id="g2"></div><div class="gbest" id="g2-best"></div><div class="dpad" id="g2-pad"><div></div><button type="button" data-d="u" aria-label="Up">▲</button><div></div><button type="button" data-d="l" aria-label="Left">◀</button><button type="button" data-d="d" aria-label="Down">▼</button><button type="button" data-d="r" aria-label="Right">▶</button></div><button class="treset" id="g2-new" type="button">نئی گیم / New game</button></div>
   </div>
 </section>
 
@@ -529,6 +538,53 @@ renderCart();
  function reset(){B=["","","","","","","","",""];over=false;g("tmsg").textContent="آپ کی باری (X)";draw();}
  g("treset").onclick=reset;reset();
  renderCart();
+})();
+// ---- Snake + 2048 (Guest Zone) ----
+(function(){
+ var g=function(i){return document.getElementById(i);};
+ function best(k,v){try{var o=+localStorage.getItem(k)||0;if(v!==undefined&&v>o){localStorage.setItem(k,v);o=v;}return o;}catch(e){return v||0;}}
+ function swipe(el,cb){var x0,y0,on=false;
+  el.addEventListener("pointerdown",function(e){x0=e.clientX;y0=e.clientY;on=true;});
+  el.addEventListener("pointerup",function(e){if(!on)return;on=false;var dx=e.clientX-x0,dy=e.clientY-y0;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;cb(Math.abs(dx)>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u"));});}
+ function pad(id,cb){g(id).addEventListener("click",function(e){var b=e.target.closest("button");if(b)cb(b.dataset.d);});}
+ // ===== Snake =====
+ var N=14,C=20,cv=g("sn-c"),cx=cv.getContext?cv.getContext("2d"):null,sn,dir,nx,food,score,run=false,timer=null;
+ var V={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+ function put(){var f;do{f={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};}while(sn.some(function(s){return s.x===f.x&&s.y===f.y;}));food=f;}
+ function drawS(){if(!cx)return;cx.fillStyle="#fff8e8";cx.fillRect(0,0,280,280);
+  cx.font="17px serif";cx.textBaseline="top";cx.fillText("🍔",food.x*C+1,food.y*C+1);
+  sn.forEach(function(s,i){cx.fillStyle=i?"#278c5c":"#145a38";cx.fillRect(s.x*C+1,s.y*C+1,C-2,C-2);});}
+ function stopS(){run=false;if(timer){clearInterval(timer);timer=null;}g("sn-go").textContent="▶ Start";}
+ function tick(){dir=nx;var h={x:sn[0].x+dir[0],y:sn[0].y+dir[1]};
+  var hit=h.x<0||h.y<0||h.x>=N||h.y>=N||sn.slice(0,-1).some(function(s){return s.x===h.x&&s.y===h.y;});
+  if(hit){stopS();var b=best("kk_best_snake",score);g("sn-msg").textContent="💥 گیم ختم! اسکور: "+score;g("sn-best").textContent="Best: "+b;return;}
+  sn.unshift(h);if(h.x===food.x&&h.y===food.y){score++;g("sn-msg").textContent="🍔 اسکور: "+score;put();}else sn.pop();drawS();}
+ function initS(){sn=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];dir=nx=V.r;score=0;put();drawS();g("sn-best").textContent="Best: "+best("kk_best_snake");}
+ function turn(d){var v=V[d];if(!v)return;if(v[0]===-dir[0]&&v[1]===-dir[1])return;nx=v;}
+ g("sn-go").onclick=function(){if(run){stopS();g("sn-msg").textContent="رکا ہوا ہے";return;}initS();g("sn-msg").textContent="🍔 اسکور: 0";run=true;g("sn-go").textContent="⏹ Stop";timer=setInterval(tick,130);};
+ pad("sn-pad",turn);swipe(cv,turn);
+ document.addEventListener("keydown",function(e){var m={ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r"}[e.key];if(m&&run){e.preventDefault();turn(m);}});
+ document.addEventListener("visibilitychange",function(){if(document.hidden&&run){stopS();g("sn-msg").textContent="رکا ہوا ہے";}});
+ initS();
+ // ===== 2048 =====
+ var B,sc,won,over2,box=g("g2");
+ var COL={2:["#fff3d9","#2e1708"],4:["#ffe0a8","#2e1708"],8:["#ffc46b","#2e1708"],16:["#ffa33d","#fff"],32:["#ff7e2e","#fff"],64:["#f5531f","#fff"],128:["#f2b705","#2e1708"],256:["#e8a317","#fff"],512:["#d98a0b","#fff"],1024:["#b3141b","#fff"],2048:["#7a0d12","#fff"]};
+ function drawG(){box.innerHTML="";B.forEach(function(r){r.forEach(function(v){var d=document.createElement("div");if(v){d.textContent=v;var c=COL[v]||["#000","#fff"];d.style.background=c[0];d.style.color=c[1];if(v>=1024)d.style.fontSize="1.05rem";}box.appendChild(d);});});
+  g("g2-best").textContent="Score: "+sc+"  ·  Best: "+best("kk_best_2048");}
+ function spawn(){var e=[];B.forEach(function(r,i){r.forEach(function(v,j){if(!v)e.push([i,j]);});});if(!e.length)return;var c=e[Math.floor(Math.random()*e.length)];B[c[0]][c[1]]=Math.random()<.9?2:4;}
+ function slide(r){var a=r.filter(Boolean),out=[],gain=0;for(var i=0;i<a.length;i++){if(a[i]===a[i+1]){out.push(a[i]*2);gain+=a[i]*2;i++;}else out.push(a[i]);}while(out.length<4)out.push(0);return {row:out,gain:gain};}
+ function canMove(){for(var i=0;i<4;i++)for(var j=0;j<4;j++){if(!B[i][j])return true;if(j<3&&B[i][j]===B[i][j+1])return true;if(i<3&&B[i][j]===B[i+1][j])return true;}return false;}
+ function move(d){if(over2)return;var moved=false,gain=0,nb=[[],[],[],[]],i,j,line,res;
+  for(i=0;i<4;i++){
+   if(d==="l"||d==="r"){line=B[i].slice();if(d==="r")line.reverse();res=slide(line);if(d==="r")res.row.reverse();nb[i]=res.row;}
+   else{line=[B[0][i],B[1][i],B[2][i],B[3][i]];if(d==="d")line.reverse();res=slide(line);if(d==="d")res.row.reverse();for(j=0;j<4;j++)nb[j][i]=res.row[j];}
+   gain+=res.gain;}
+  for(i=0;i<4;i++)for(j=0;j<4;j++)if(nb[i][j]!==B[i][j])moved=true;
+  if(!moved)return;B=nb;sc+=gain;spawn();best("kk_best_2048",sc);drawG();
+  if(!won&&B.some(function(r){return r.indexOf(2048)>-1;})){won=true;g("g2-msg").textContent="🎉 2048! آپ جیت گئے، چاہیں تو جاری رکھیں";}
+  if(!canMove()){over2=true;g("g2-msg").textContent="😅 گیم ختم! Score: "+sc;}}
+ function newG(){B=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];sc=0;won=false;over2=false;spawn();spawn();g("g2-msg").textContent="انگلی سے سوائپ کریں، ایک جیسے نمبر ملائیں";drawG();}
+ g("g2-new").onclick=newG;pad("g2-pad",move);swipe(box,move);newG();
 })();
 </script>
 </body>
