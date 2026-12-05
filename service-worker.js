@@ -3,7 +3,7 @@
    - index.html / pages: NETWORK FIRST (never served from cache while online)
    - icons & photos: stale-while-revalidate
    - WhatsApp, fonts, visitor counter and everything else: not touched */
-const CACHE = "kingkhan-2026-11-12";            // change to force a full refresh
+const CACHE = "kingkhan-v4-guestzone";            // change to force a full refresh
 const PRECACHE = ["/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
