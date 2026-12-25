@@ -363,7 +363,6 @@ html{scroll-padding-top:0}
   <div class="search"><span>🔎</span><input id="q" type="search" placeholder="Search restaurants or dishes…" autocomplete="off"></div>
   <div class="st"><b>What’s good today?</b><span>کیا کھانا ہے؟</span></div>
   <div class="cc-row" id="cats"></div>
-  <div id="fy-wrap" hidden><div class="st"><b>Just for you</b><span>🔥 Special Offers</span></div><div class="fy" id="foryou"></div></div>
 </div>
 <div class="bar"><nav id="nav"></nav></div>
 <main id="menu"></main>
@@ -468,7 +467,6 @@ var TABLE=(function(){var t="";try{t=(new URLSearchParams(location.search).get("
 function head(){return TABLE?"🪑 TABLE ORDER – Table "+TABLE:GREET+"\n🛵 ONLINE ORDER";}var S=function(p){return [["",p]]}, HF=function(h,f){return [["Half",h],["Full",f]]};
 var FL=function(e,n){return [n,e,[["Single",150],["Half",400],["Full",800]]]};
 var CATS = [
- {id:"offer",en:"Special Offer",ur:"اسپیشل آفر",items:[["Mini Zinger Burger","🍔",S(250)],["Mini Beef Burger","🍔",S(250)],["Mini Chicken Burger","🍔",S(250)]]},
  {id:"burger",en:"Burger",ur:"برگر",items:[["Zinger Burger","🍔",S(350)],["Zinger Cheese Burger","🧀",S(450)],["Zinger Jumbo Burger","🍔",S(600)],["Full Anda Burger","🍳",S(150)]]},
  {id:"roll",en:"Roll",ur:"رول",items:[["Kabab Roll","🌯",S(80)],["Kabab Mayo Roll","🌯",S(120)],["Chicken Mayo Roll","🌯",S(180)],["Chicken Roll","🌯",S(150)],["Malai Boti Roll","🌯",S(250)],["Zinger Roll","🌯",S(300)]]},
  {id:"fries",en:"Fries",ur:"فرائز",items:[["Normal Fries","🍟",S(100)],["Mayo Fries","🍟",S(150)],["Mayo Garlic Fries","🧄",S(180)],["Pizza Fries","🍕",S(350)],["Cheese Fries","🧀",S(300)]]},
@@ -708,7 +706,7 @@ renderCart();
  function newG(){B=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];sc=0;won=false;over2=false;spawn();spawn();g("g2-msg").textContent="انگلی سے سوائپ کریں، ایک جیسے نمبر ملائیں";drawG();}
  g("g2-new").onclick=newG;pad("g2-pad",move);swipe(box,move);newG();
 })();
-// ---- New UI: home (round categories, Just for you), tabs, bottom nav, toast, order-sent screen ----
+// ---- New UI: home (round categories), tabs, bottom nav, toast, order-sent screen ----
 (function(){
  var g=function(i){return document.getElementById(i);};
  function toast(m){var t=g("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on");},1800);}
@@ -717,20 +715,6 @@ renderCart();
  var ch="";CATS.forEach(function(c){ch+='<button class="cc" type="button" data-go="'+c.id+'"><span>'+ICON[c.id]+'</span><small>'+(c.id==="offer"?"Offers":c.en)+'</small></button>';});
  g("cats").innerHTML=ch;
  g("cats").addEventListener("click",function(e){var b=e.target.closest(".cc");if(b)go(b.dataset.go,64);});
- // Just for you = Special Offer items
- var FAV=[];try{FAV=JSON.parse(localStorage.getItem("kk_fav")||"[]");if(!Array.isArray(FAV))FAV=[];}catch(e){FAV=[];}
- var ids=IDS.offer||[];
- if(ids.length){
-  var h="";ids.forEach(function(id){var d=ALL[id],o=d[2],oc=CATS.filter(function(c){return c.id==="offer";})[0],oos=isOOS(oc,d),img=FOOD_IMG.offer||"";
-   h+='<div class="fc" data-id="'+id+'"><div class="fi"><img src="'+img+'" alt="'+d[0]+'" loading="lazy" onerror="imgFail(this,\'🔥\')"><span class="hot">🔥 HOT</span><button class="heart'+(FAV.indexOf(d[0])>-1?' on':'')+'" type="button" aria-label="Favourite">'+(FAV.indexOf(d[0])>-1?'♥':'♡')+'</button></div><div class="fb"><div class="fn">'+d[0]+'</div><div class="fp">'+(oos?'Out Of Stock':'Rs '+o[0][1])+'</div>'+(oos?'':PLUS)+'</div></div>';});
-  g("foryou").innerHTML=h;g("fy-wrap").hidden=false;
-  g("foryou").addEventListener("click",function(e){
-   var card=e.target.closest(".fc");if(!card)return;
-   var hb=e.target.closest(".heart");
-   if(hb){var n=ALL[card.dataset.id][0],i=FAV.indexOf(n);if(i>-1)FAV.splice(i,1);else FAV.push(n);hb.classList.toggle("on",i<0);hb.textContent=i<0?"♥":"♡";try{localStorage.setItem("kk_fav",JSON.stringify(FAV));}catch(x){}return;}
-   var ab=e.target.closest(".add");if(ab){var d=ALL[card.dataset.id];addToCart(d,d[2][0]);feedback(ab);}
-  });
- }
  // tabs scroll-spy + bottom nav highlight
  var nv=g("nav"),tabs=[].slice.call(nv.querySelectorAll("a")),secs=[].slice.call(menu.querySelectorAll("section")),busy=false;
  var bn={home:g("bn-home"),menu:g("bn-menu"),info:g("bn-info")};
